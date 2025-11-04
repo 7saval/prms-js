@@ -41,35 +41,49 @@ export function renderHistoryList() {
       const detail = store.detailList[dateId];
       if (!detail?.length) return "";
 
+      // 배열 합치기 : join('')
+      
       return `<article class="history-per-day">
       <p class="history-date">2021년 12월 1일</p>
-      <section class="history-item">
-        <section class="history-item-column">
-          <div class="create-at">10:30</div>
-          <div class="history-detail">
-            <div class="history-detail-row history-detail-title">
-              <p>아이스 아메리카노</p>
-            </div>
-            <div class="history-detail-row history-detail-subtitle">
-              <p>카페</p>
-              <p>
-                1000000
-                <span>원</span>
-              </p>
-            </div>
-          </div>
-          <div class="delete-section">
-            <button class="delete-button">🗑</button>
-          </div>
-        </section>
-        <section class="history-item-caption">
-          <p>
-            <span>남은 자산</span>
-            <span>300000</span>
-            <span>원</span>
-          </p>
-        </section>
-      </section>
+      ${
+        detail
+          .sort((a, b) => b.id - a.id)
+          .map(({description, category, amount, fundsAtTheTime, createAt, id})=>{
+
+            // 2025-11-04T09:59:58.183Z -> 10:30 HH:mm
+            const time = new Date(createAt).toLocaleTimeString("ko-kr", {
+              timeStyle:"short",
+              hourCycle:"h24",
+            });
+            return `<section class="history-item">
+                      <section class="history-item-column">
+                        <div class="create-at">${time}</div>
+                        <div class="history-detail">
+                          <div class="history-detail-row history-detail-title">
+                            <p>${description}</p>
+                          </div>
+                          <div class="history-detail-row history-detail-subtitle">
+                            <p>${category}</p>
+                            <p>
+                              ${amount.toLocaleString()}
+                              <span>원</span>
+                            </p>
+                          </div>
+                        </div>
+                        <div class="delete-section">
+                          <button class="delete-button" data-dateid=${dateId} data-itemid=${id}>🗑</button>
+                        </div>
+                      </section>
+                      <section class="history-item-caption">
+                        <p>
+                          <span>남은 자산</span>
+                          <span>${fundsAtTheTime.toLocaleString()}</span>
+                          <span>원</span>
+                        </p>
+                      </section>
+                    </section>`
+          }).join('')
+      }
     </article>`;
     })
     .join("");
